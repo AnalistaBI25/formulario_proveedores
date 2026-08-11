@@ -1,0 +1,6 @@
+# Fuera de src nada se sube (rootDir apunta a src);
+# esto es un cinturon extra por si cambias rootDir.
+.git/**
+node_modules/**
+*.md
+.claspignore

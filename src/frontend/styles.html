@@ -1,0 +1,81 @@
+<style>
+  :root{
+    --ink:#1B2432;
+    --muted:#5A6779;
+    --bg:#F1EDE4;
+    --line:#CFC7B7;
+    --accent:#2F6F6B;
+    --danger:#B4452F;
+    --mono: ui-monospace, Consolas, monospace;
+    --radius:4px;
+  }
+
+  *{ box-sizing:border-box }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    display:flex;
+    justify-content:center;
+    padding:2rem 1rem;
+  }
+
+  .wrapper{ width:100%; max-width:560px }
+
+  /* ---- Encabezado ---- */
+  .eyebrow{
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--muted); margin:0 0 .5rem;
+  }
+  h1{ font-size:2rem; margin:0 0 .4rem; font-weight:600 }
+  .subtitle{ margin:0 0 2rem; color:var(--muted); font-size:.95rem }
+
+  /* ---- Campos ---- */
+  .field{ display:flex; flex-direction:column; gap:.35rem; margin-bottom:1.1rem }
+
+  .field label{
+    font-family:var(--mono); font-size:.7rem; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted);
+  }
+
+  input, select, textarea{
+    font:inherit; font-size:.95rem; color:var(--ink);
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:.65rem .8rem; width:100%;
+  }
+  textarea{ resize:vertical; min-height:110px }
+
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(47,111,107,.15);
+  }
+
+  .field.invalid input,
+  .field.invalid select,
+  .field.invalid textarea{ border-color:var(--danger) }
+
+  .error{ margin:0; min-height:1rem; font-size:.78rem; color:var(--danger) }
+
+  /* ---- Boton ---- */
+  button{
+    font:inherit; font-size:.95rem; cursor:pointer;
+    background:var(--ink); color:var(--bg);
+    border:1px solid var(--ink); border-radius:var(--radius);
+    padding:.7rem 1.4rem; width:100%;
+  }
+  button:hover{ background:#2A3547 }
+  button:disabled{ opacity:.5; cursor:not-allowed }
+
+  /* ---- Estado ---- */
+  .status{ margin:1rem 0 0; font-size:.9rem; min-height:1.3rem }
+  .status.ok{ color:var(--accent) }
+  .status.error{ color:var(--danger) }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important }
+  }
+</style>

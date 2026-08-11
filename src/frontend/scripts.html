@@ -1,0 +1,114 @@
+<script>
+  /**
+   * frontend/scripts.html
+   * ---------------------
+   * Generico por diseno: no hay lista de campos escrita a mano.
+   * Se recorren los elementos con [data-field] y las reglas se leen de los
+   * atributos nativos (required, minlength, type). Agregar un campo al HTML
+   * y a FIELDS en el backend es suficiente; este archivo no cambia.
+   */
+
+  var form    = document.getElementById('form');
+  var submit  = document.getElementById('submit');
+  var status  = document.getElementById('status');
+  var inputs  = Array.prototype.slice.call(form.querySelectorAll('[data-field]'));
+
+  // Validar al salir de cada control
+  inputs.forEach(function (el) {
+    el.addEventListener('blur', function () { validateField(el); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    setStatus('', '');
+
+    if (!validateAll()) {
+      setStatus('Revisa los campos marcados.', 'error');
+      var first = form.querySelector('.field.invalid [data-field]');
+      if (first) first.focus();
+      return;
+    }
+
+    send(collect());
+  });
+
+  // ---------------------------------------------------------------- captura
+
+  function collect() {
+    var payload = {};
+    inputs.forEach(function (el) { payload[el.dataset.field] = el.value; });
+    return payload;
+  }
+
+  // ------------------------------------------------------------- validacion
+
+  function ruleFor(el) {
+    var value = el.value.trim();
+    var label = labelOf(el);
+
+    if (el.required && !value) return 'Falta completar: ' + label + '.';
+
+    var min = parseInt(el.getAttribute('minlength'), 10);
+    if (min && value.length < min) return label + ' debe tener al menos ' + min + ' caracteres.';
+
+    if (el.type === 'email' && value && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value)) {
+      return label + ' no es un correo valido.';
+    }
+    return '';
+  }
+
+  function validateField(el) {
+    var message = ruleFor(el);
+    el.closest('.field').classList.toggle('invalid', Boolean(message));
+    var slot = form.querySelector('[data-error="' + el.dataset.field + '"]');
+    if (slot) slot.textContent = message;
+    return !message;
+  }
+
+  function validateAll() {
+    return inputs.map(validateField).every(Boolean);
+  }
+
+  function labelOf(el) {
+    var label = form.querySelector('label[for="' + el.id + '"]');
+    return label ? label.textContent : el.dataset.field;
+  }
+
+  // ------------------------------------------------------------------ envio
+
+  function send(payload) {
+    busy(true);
+
+    // google.script.run es asincrono por callbacks, no devuelve promesas.
+    google.script.run
+      .withSuccessHandler(function (res) {
+        busy(false);
+        setStatus(res.message, res.ok ? 'ok' : 'error');
+        if (res.ok) reset();
+      })
+      .withFailureHandler(function (err) {
+        busy(false);
+        setStatus('Error de conexion. Intenta de nuevo.', 'error');
+        console.error(err);
+      })
+      .saveRecord(payload);
+  }
+
+  // ------------------------------------------------------------------- ui
+
+  function busy(on) {
+    submit.disabled = on;
+    submit.textContent = on ? 'Enviando...' : 'Enviar';
+  }
+
+  function setStatus(text, kind) {
+    status.textContent = text;
+    status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  function reset() {
+    form.reset();
+    form.querySelectorAll('.field').forEach(function (f) { f.classList.remove('invalid'); });
+    form.querySelectorAll('.error').forEach(function (p) { p.textContent = ''; });
+  }
+</script>
